@@ -1,0 +1,26 @@
+Detailed Metrics per Class:
+cataract:
+  Precision: 0.9797
+  Recall:    0.9578
+  F1-Score:  0.9686
+  Support:   403
+dr:
+  Precision: 0.9935
+  Recall:    0.9935
+  F1-Score:  0.9935
+  Support:   460
+glaucoma:
+  Precision: 0.9485
+  Recall:    0.8537
+  F1-Score:  0.8986
+  Support:   410
+normal:
+  Precision: 0.8605
+  Recall:    0.9622
+  F1-Score:  0.9085
+  Support:   423
+
+Weighted Average:
+  Precision: 0.9462
+  Recall:    0.9434
+  F1-Score:  0.9434
