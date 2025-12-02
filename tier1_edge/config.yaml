@@ -1,0 +1,35 @@
+# config.yaml
+model:
+  path: "models/retina_quick_try.h5"
+  img_size: 224
+  classes:
+    - "Normal"
+    - "Diabetic Retinopathy"
+    - "Glaucoma"
+    - "Cataract"
+
+camera:
+  index: 2  # Iriun usually appears as camera 1 on Windows
+  resolution: [640, 480]
+  fps: 30
+
+performance:
+  inference_interval: 10.0  # seconds between inferences
+  save_interval: 10        # save every N inferences
+  max_history: 1000        # maximum prediction history to keep
+
+storage:
+  images_dir: "captured_images"
+  results_file: "edge_results.json"
+  log_file: "edge_system.log"
+
+cloud:
+  enabled: false           # Set to true for cloud sync
+  api_url: "http://localhost:5000/api"
+  sync_interval: 60       # seconds between cloud syncs
+
+ui:
+  show_crosshair: true
+  show_confidence: true
+  show_fps: true
+  window_title: "Edge Retina Classifier"

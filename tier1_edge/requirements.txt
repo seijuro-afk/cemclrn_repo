@@ -1,0 +1,7 @@
+# requirements.txt
+tensorflow==2.13.0
+opencv-python==4.8.1.78
+numpy==1.24.3
+pillow==10.0.0
+flask==2.3.3
+pyyaml==6.0
