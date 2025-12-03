@@ -12,12 +12,12 @@ import cv2
 # Laptop-friendly configs
 IMG_SIZE = 224
 BATCH_SIZE = 8          
-EPOCHS = 30             
+EPOCHS = 15             
 
 class RetinaClassifier:
-    def __init__(self, img_size=224, num_classes=2):
+    def __init__(self, img_size=224, num_classes=4):  # Changed to 4 classes
         self.img_size = img_size
-        self.num_classes = num_classes
+        self.num_classes = num_classes  # 4 classes: cataract, dr, glaucoma, normal
         self.model = None
         self.history = None
         self.class_names = None
@@ -77,9 +77,9 @@ class RetinaClassifier:
         """
         # Data augmentation layer (only during training)
         data_augmentation = keras.Sequential([
-            layers.RandomFlip("horizontal"),
-            layers.RandomRotation(0.1),
-            layers.RandomZoom(0.1),
+            layers.RandomFlip("horizontal"),  # Horizontal flipping
+            layers.RandomRotation(0.1),       # Random rotation
+            layers.RandomZoom(0.1),           # Random zoom
         ])
         
         # Base model
@@ -99,7 +99,7 @@ class RetinaClassifier:
         inputs = keras.Input(shape=(self.img_size, self.img_size, 3))
         
         if use_data_augmentation:
-            x = data_augmentation(inputs)
+            x = data_augmentation(inputs)  # Data augmentation applied here
         else:
             x = inputs
             
@@ -338,17 +338,51 @@ if __name__ == "__main__":
     DATA_PATH = "dataset/eye-diseases"
     
     print("=== Initializing Retina Classifier ===")
+    print("Using automatic data augmentation during training")
+    print("Data augmentation includes: RandomFlip, RandomRotation, RandomZoom")
     
-    # Initialize classifier
+    # Check if dataset exists
+    if not os.path.exists(DATA_PATH):
+        print(f"Error: Dataset directory '{DATA_PATH}' not found!")
+        print(f"Please make sure the '{DATA_PATH}' folder exists with these subdirectories:")
+        print("  captured_images/cataract/")
+        print("  captured_images/dr/")
+        print("  captured_images/glaucoma/")
+        print("  captured_images/normal/")
+        exit(1)
+    
+    # Check if we have the 4 required classes
+    required_classes = ['cataract', 'dr', 'glaucoma', 'normal']
+    missing_classes = []
+    
+    for class_name in required_classes:
+        class_path = os.path.join(DATA_PATH, class_name)
+        if not os.path.exists(class_path):
+            missing_classes.append(class_name)
+    
+    if missing_classes:
+        print(f"Warning: Missing class directories: {missing_classes}")
+        print("Please check your dataset structure.")
+    
+    # Initialize classifier for 4 classes
     classifier = RetinaClassifier(img_size=IMG_SIZE, num_classes=4)
     
     # Load and prepare data
     print("\n=== Loading Dataset ===")
     train_ds, val_ds = classifier.load_dataset(DATA_PATH)
     
-    # Create and compile model
-    print("\n=== Creating Model ===")
-    classifier.create_model(use_data_augmentation=True)
+    # Verify we have exactly 4 classes
+    if len(classifier.class_names) != 4:
+        print(f"Warning: Expected 4 classes but found {len(classifier.class_names)}")
+        print(f"Classes found: {classifier.class_names}")
+        response = input("Continue with available classes? (y/n): ")
+        if response.lower() != 'y':
+            print("Exiting...")
+            exit(0)
+    
+    # Create and compile model WITH data augmentation
+    print("\n=== Creating Model with Data Augmentation ===")
+    classifier.create_model(use_data_augmentation=True)  # Data augmentation ENABLED
     classifier.compile_model()
     
     print("\n=== Model Summary ===")
@@ -356,6 +390,8 @@ if __name__ == "__main__":
     
     # Train model
     print("\n=== Starting Training ===")
+    print("Note: During training, data augmentation will be applied to create variations of images")
+    print("This effectively increases the dataset size without storing additional images")
     classifier.train(train_ds, val_ds)
     
     # Plot training history
@@ -371,4 +407,4 @@ if __name__ == "__main__":
     classifier.visualize_predictions(val_ds, num_samples=4)
     
     # Save final model
-    classifier.save_model("retina_classifier_enhanced.h5")
+    classifier.save_model("retina_classifier_captured_images.h5")
