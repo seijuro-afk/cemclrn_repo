@@ -4,9 +4,9 @@ A comprehensive system for classifying retinal diseases using deep learning, wit
 
 ## School Project Information
 
-**Project Type:** Academic Project  
-**Subject:** CEMCLRN 
-**Institution:** De La Salle University - Manila
+- **Project Type:** Academic Project 
+- **Subject:** CEMCLRN 
+- **Institution:** De La Salle University - Manila
 
 ### Group Members
 
